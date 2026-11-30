@@ -111,7 +111,8 @@ const Scanner = ({ imagePreview, setImagePreview, isAnalyzing, setIsAnalyzing, s
               specialistModel = await tf.loadLayersModel(`/models/tfjs_${selectedPlant}/model.json`);
               setScanStatus(t.processingBtn);
 
-              specialistTensor = tf.browser.fromPixels(canvas).toFloat().div(255.0).expandDims();
+              // Teachable Machine models expect pixels scaled to [-1, 1], not [0, 1]
+              specialistTensor = tf.browser.fromPixels(canvas).toFloat().div(127.5).sub(1).expandDims();
               diseasePredictionTensor = specialistModel.predict(specialistTensor);
               const diseasePredictions = await diseasePredictionTensor.data();
 

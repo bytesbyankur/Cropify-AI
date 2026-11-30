@@ -112,7 +112,7 @@ const ResultsCard = ({ data, onReset, language = "English" }) => {
       const cleanScript = script.replace(/\*/g, '');
       const utterance = new SpeechSynthesisUtterance(cleanScript);
       
-      const voiceMap = { "English": "en", "Spanish": "es", "French": "fr", "German": "de", "Indonesian": "id" };
+      const voiceMap = { "English": "en", "Spanish": "es", "French": "fr", "German": "de", "Indonesian": "id", "Kiswahili": "sw" };
       const targetLang = voiceMap[language] || "en";
       
       if (availableVoices.length > 0) {

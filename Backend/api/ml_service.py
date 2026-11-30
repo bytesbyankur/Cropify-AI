@@ -14,7 +14,7 @@ import json
 # ...
 import numpy as np
 import json
-from PIL import Image
+from PIL import Image, ImageOps
 from google import genai
 import gc # 🔥 Python's Garbage Collector
 import tf_keras as keras # 🔥 We need Keras here now to load the models
@@ -37,6 +37,11 @@ AVAILABLE_KEYS = [
 
 VALID_KEYS = [key for key in AVAILABLE_KEYS if key]
 current_key_index = 0 # Start with the first key
+
+# Groq (optional): if GROQ_API_KEY is set, Groq is used instead of Gemini.
+GROQ_API_KEY = os.getenv("GROQ_API_KEY")
+GROQ_VISION_MODEL = os.getenv("GROQ_VISION_MODEL", "qwen/qwen3.8-27b")
+GROQ_TEXT_MODEL = os.getenv("GROQ_TEXT_MODEL", "openai/gpt-oss-120b")
 
 # 🔥 Define your labels here now, since apps.py is empty!
 DISEASE_LABELS = {
@@ -71,6 +76,50 @@ def generate_with_fallback(contents):
                 
     raise Exception("❌ ALL GEMINI BACKUP KEYS HAVE FAILED!")
 
+def preprocess_image(pil_image):
+    """Prepare a photo exactly as Teachable Machine did when training these models:
+    centre-crop to a square, resize to 224x224, scale pixels to [-1, 1].
+    (Scaling to [0, 1] instead makes the models misread diseased leaves, often as healthy.)"""
+    img = ImageOps.fit(pil_image.convert("RGB"), (224, 224), Image.Resampling.LANCZOS)
+    img_array = np.asarray(img, dtype=np.float32) / 127.5 - 1.0
+    return np.expand_dims(img_array, axis=0)
+
+def _image_to_data_url(pil_image, max_side=1024):
+    """Shrink and JPEG-encode an image so it fits Groq's base64 image size limit."""
+    img = pil_image.convert("RGB")
+    img.thumbnail((max_side, max_side))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG", quality=85)
+    return "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode("utf-8")
+
+def generate_text(prompt, image=None, json_mode=False):
+    """Send a prompt (and optional PIL image) to the configured LLM and return its text reply."""
+    if GROQ_API_KEY:
+        from groq import Groq
+        client = Groq(api_key=GROQ_API_KEY)
+        if image is not None:
+            content = [
+                {"type": "text", "text": prompt},
+                {"type": "image_url", "image_url": {"url": _image_to_data_url(image)}},
+            ]
+            model = GROQ_VISION_MODEL
+        else:
+            content = prompt
+            model = GROQ_TEXT_MODEL
+        kwargs = {"response_format": {"type": "json_object"}} if json_mode else {}
+        response = client.chat.completions.create(
+            model=model,
+            messages=[{"role": "user", "content": content}],
+            temperature=0.3,
+            **kwargs,
+        )
+        return response.choices[0].message.content
+
+    if not VALID_KEYS:
+        raise Exception("❌ No API key found. Set GROQ_API_KEY or API_KEY_1 in Backend/.env")
+    contents = [prompt, image] if image is not None else prompt
+    return generate_with_fallback(contents=contents).text
+
 def generate_human_audio(disease_name, severity, symptoms, remedy, language="English"):
     print("\n" + "="*50)
     print("🎯 [1] generate_human_audio (Google TTS) called!")
@@ -83,7 +132,8 @@ def generate_human_audio(disease_name, severity, symptoms, remedy, language="Eng
             "Spanish": "es",
             "French": "fr",
             "German": "de",
-            "Indonesian": "id"
+            "Indonesian": "id",
+            "Kiswahili": "sw"
         }
         tts_lang = lang_map.get(language, "en") 
         
@@ -120,9 +170,7 @@ def get_plant_type(image_file):
         You must strictly choose from one of these four options: apple, corn, potato, tomato.
         Respond with ONLY the single word in lowercase. Do not include the word 'leaf'.
         """
-        response = generate_with_fallback(contents=[prompt, vision_image])
-        
-        raw_result = response.text.strip().lower()
+        raw_result = generate_text(prompt, image=vision_image).strip().lower()
         print(f"🧠 Gemini Vision saw: '{raw_result}'") 
         
         if "apple" in raw_result: return "apple"
@@ -158,11 +206,9 @@ def generate_medical_json(plant_type, disease_name, language="English"):
     """
     
     try:
-        response = generate_with_fallback(contents=prompt)
+        raw_text = generate_text(prompt, json_mode=True).strip()
     except Exception as e:
         raise Exception(e)
-    
-    raw_text = response.text.strip()
     
     if raw_text.startswith("```json"):
         raw_text = raw_text[7:]
@@ -189,12 +235,7 @@ def process_image_pipeline(image_file, language="English"):
     
     # 1. Prepare the Image
     image_file.seek(0)
-    img = Image.open(image_file).resize((224, 224))
-    if img.mode != 'RGB':
-        img = img.convert('RGB')
-        
-    img_array = np.array(img) / 255.0
-    img_array = np.expand_dims(img_array, axis=0)
+    img_array = preprocess_image(Image.open(image_file))
 
     # ==========================================
     # 🔥 THE LAZY LOAD RAM SAVER
