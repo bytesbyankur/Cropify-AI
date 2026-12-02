@@ -323,5 +323,58 @@ export const TRANSLATIONS = {
 
     footerRights: "Seluruh hak cipta dilindungi undang-undang.",
     footerMotto: "Memberdayakan Pertanian melalui Edge Intelligence"
+  },
+  "Kiswahili": {
+    uploadText: "Gusa ili kupakia au kupiga picha.",
+    selectBtn: "Chagua Picha",
+    identifyBtn: "Tambua Ugonjwa",
+    processingBtn: "Inachakata...",
+    discardBtn: "Futa",
+    languageLbl: "Lugha ya Matokeo",
+    diagConfirmed: "Utambuzi Umethibitishwa",
+    risk: "Hatari",
+    confidenceScore: "Kiwango cha Uhakika wa AI",
+    weatherCtx: "Hali ya Hewa kwa Sasa",
+    symptoms: "Dalili Zilizoonekana",
+    rootCause: "Chanzo Kikuu",
+    treatmentPlan: "Mpango wa Matibabu",
+    scanAnother: "Changanua Jani Lingine",
+    listen: "Sikiliza",
+    stopAudio: "Simamisha Sauti",
+    offlineFallback: "Hali ya Nje ya Mtandao - Chagua Zao:",
+
+    navProblem: "Tatizo",
+    navSolution: "Suluhisho",
+    navSDG: "SDGs",
+    navTeam: "Timu",
+    navLaunch: "Fungua Kichanganuzi",
+    navBack: "Rudi Mwanzo",
+
+    heroTitle1: "Ulinzi Mahiri kwa",
+    heroTitle2: "Kila Mavuno",
+    heroSub: "Jukwaa la utambuzi linalotumia AI kuwawezesha wakulima wa vijijini kutambua magonjwa ya mazao papo hapo na kutumia matibabu yanayolengwa na rafiki kwa mazingira.",
+    heroBtn: "Jaribu Cropify AI Sasa",
+
+    probTitle: "Changamoto",
+    probHead: "Pengo hatari kati ya shamba na maabara.",
+    probP1: "Kila mwaka, hadi asilimia 30 ya mavuno ya kilimo duniani hupotea kutokana na magonjwa ya mimea. Kwa wakulima wadogo, utambuzi mbaya wa jani moja unaweza kuamua kati ya mavuno mazuri na hasara kubwa ya kifedha.",
+    probP2: "Huduma za ugani wa kilimo zimezidiwa. Mara nyingi wakulima husubiri wiki kadhaa kupata utambuzi wa mtaalamu, hali inayosababisha ugonjwa kuenea au matumizi ya kupita kiasi ya viuatilifu vyenye sumu kali.",
+
+    solTitle: "Suluhisho",
+    solHead: "Mtaalamu wa kilimo mfukoni mwako.",
+    solP1: "Cropify AI inaziba pengo hili kwa kutumia teknolojia ya hali ya juu ya Machine Learning. Kwa kupiga picha tu kwa simu janja, wakulima hupata utambuzi wa kiwango cha maabara ndani ya sekunde 3.",
+    solP2: "Zaidi ya utambuzi, jukwaa letu linatoa mpango wa matibabu unaotekelezeka. Tunatanguliza njia za kikaboni na za kuzuia kwanza, na kupendekeza dawa za kemikali—pamoja na vipimo sahihi—pale tu ukubwa wa ugonjwa unapohitaji.",
+
+    sdgTitle: "Inaendana na Malengo ya Maendeleo Endelevu (SDGs) ya UN",
+    sdgSub: "Kulenga malengo ya kimataifa ya uendelevu kupitia ubunifu wa kilimo wa ngazi ya chini.",
+    sdg2Title: "Kutokomeza Njaa",
+    sdg2Desc: "Kulinda upatikanaji wa chakula duniani kwa kuwapa wakulima zana za kuzuia uharibifu mkubwa wa mazao kabla haujaenea.",
+    sdg9Title: "Ubunifu na Miundombinu",
+    sdg9Desc: "Kusambaza miundombinu ya Edge AI iliyo nyepesi na inayoweza kupanuka moja kwa moja mikononi mwa jamii za wakulima wa vijijini.",
+    sdg12Title: "Matumizi ya Kuwajibika",
+    sdg12Desc: "Kulinda afya ya udongo na vyanzo vya maji kwa kupunguza upotevu wa viuatilifu kupitia maagizo sahihi ya kemikali yanayolengwa na AI.",
+
+    footerRights: "Haki zote zimehifadhiwa.",
+    footerMotto: "Kuwezesha Kilimo kupitia Edge Intelligence"
   }
 };

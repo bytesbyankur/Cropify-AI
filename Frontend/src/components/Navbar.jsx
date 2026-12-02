@@ -3,7 +3,7 @@ import { motion } from 'framer-motion';
 import { TRANSLATIONS } from './translations';
 
 // Supported Languages List moved here!
-const SUPPORTED_LANGUAGES = ["English", "Spanish", "French", "German", "Indonesian"];
+const SUPPORTED_LANGUAGES = ["English", "Spanish", "French", "German", "Indonesian", "Kiswahili"];
 
 const Navbar = ({ isDarkMode, setIsDarkMode, activeView, setActiveView, language, setLanguage }) => {
   const t = TRANSLATIONS[language] || TRANSLATIONS["English"];
